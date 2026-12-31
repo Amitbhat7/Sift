@@ -1,0 +1,306 @@
+/* Sift — Cinematic Splash Screen ("The Ink Current") */
+
+.ca-brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100dvh;
+  background-color: var(--ui-bg);
+  color: var(--ui-fg);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  will-change: opacity;
+}
+
+.ca-intro-paper-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.ca-intro-landscape-wrap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  height: clamp(10.5rem, 30vh, 21rem);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ca-intro-landscape-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ca-intro-flow-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.ca-intro-stage {
+  position: relative;
+  z-index: 3;
+  width: min(92vw, 56rem);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding-bottom: clamp(2.25rem, 7vh, 4.75rem);
+}
+
+/* Scene 02: Floating intercepted monospace noise bands above & below ribbons */
+.ca-intro-noise-band {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem clamp(1.35rem, 4.5vw, 3.8rem);
+  font-family: var(--ui-font-mono);
+  font-size: clamp(0.64rem, 1.05vw, 0.78rem);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0.16em;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.ca-intro-noise-band--top {
+  margin-bottom: clamp(2.4rem, 7vh, 4.6rem);
+}
+
+.ca-intro-noise-band--bottom {
+  margin-top: clamp(2.4rem, 7vh, 4.6rem);
+}
+
+.ca-noise-kon {
+  color: var(--ca-kon);
+  opacity: 0.74;
+}
+
+.ca-noise-nezumi {
+  color: var(--ca-nezumi);
+  opacity: 0.85;
+}
+
+/* Scene 04 & 05: Optically centered Sift Emblem + Serif Wordmark Lockup */
+.ca-intro-center-cluster {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.65rem, 1.6vh, 1.05rem);
+}
+
+.ca-intro-lockup-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.65rem, 1.6vw, 1.05rem);
+}
+
+.ca-intro-emblem-wrap {
+  width: clamp(3.15rem, 6.2vw, 4.35rem);
+  height: clamp(3.15rem, 6.2vw, 4.35rem);
+  flex: none;
+  will-change: transform;
+}
+
+.ca-intro-emblem-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ca-intro-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--ca-font-serif);
+  font-size: clamp(2.9rem, 6.2vw, 4.45rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+  color: var(--ca-kon);
+  user-select: none;
+}
+
+.ca-intro-letter-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  padding-inline: 0.025em;
+  margin-inline: -0.025em;
+  vertical-align: bottom;
+}
+
+.ca-intro-letter {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity, clip-path;
+}
+
+/* Scene 07: Tagline + Target Punctuation Mark for Landing Crimson Sun */
+.ca-intro-tagline {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--ui-font-sans);
+  font-size: clamp(0.88rem, 1.35vw, 1.04rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.012em;
+  color: var(--ui-fg-muted);
+  user-select: none;
+}
+
+.ca-intro-tagline-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.ca-intro-tagline-text {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ca-intro-period-mark {
+  display: inline-block;
+  width: 0.25em;
+  height: 0.25em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background-color: var(--ca-crimson);
+  opacity: 0;
+  flex: none;
+  transform: translateY(-0.04em);
+}
+
+.ca-intro-skip {
+  position: absolute;
+  right: max(clamp(1rem, 3vw, 2.25rem), env(safe-area-inset-right, 0px));
+  bottom: max(clamp(1rem, 3vh, 2rem), env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ui-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ui-fg-muted);
+  background: transparent;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.ca-intro-skip:hover {
+  color: var(--ui-fg);
+  border-color: var(--ui-border-strong);
+}
+
+.ca-intro-skip:focus-visible {
+  outline: 2px solid var(--ca-crimson);
+  outline-offset: 2px;
+}
+
+/* Probe nodes to resolve live light/dark CSS tokens accurately for Canvas 2D */
+.ca-intro-color-probes {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ca-probe-bg {
+  color: var(--ui-bg);
+}
+.ca-probe-kon {
+  color: var(--ca-kon);
+}
+.ca-probe-crimson {
+  color: var(--ca-crimson);
+}
+.ca-probe-nezumi {
+  color: var(--ca-nezumi);
+}
+
+@media (max-width: 40rem) {
+  .ca-intro-noise-band {
+    gap: 0.45rem 1.05rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  .ca-intro-noise-band--top {
+    margin-bottom: clamp(1.85rem, 5vh, 2.75rem);
+  }
+
+  .ca-intro-noise-band--bottom {
+    margin-top: clamp(1.85rem, 5vh, 2.75rem);
+  }
+
+  .ca-intro-landscape-wrap {
+    height: clamp(8.5rem, 25vh, 14rem);
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ca-intro-stage {
+    padding-bottom: 1.5rem;
+  }
+
+  .ca-intro-noise-band--top {
+    margin-bottom: 1.25rem;
+  }
+
+  .ca-intro-noise-band--bottom {
+    margin-top: 1.25rem;
+  }
+
+  .ca-intro-emblem-wrap {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+
+  .ca-intro-wordmark {
+    font-size: 2.4rem;
+  }
+
+  .ca-intro-landscape-wrap {
+    height: 24vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-brand-intro {
+    display: none;
+  }
+}
