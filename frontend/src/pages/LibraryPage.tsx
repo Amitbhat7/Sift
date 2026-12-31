@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   Alert,
-  Badge,
   ChipButton,
   Empty,
   List,
@@ -10,12 +9,12 @@ import {
   PageTransition,
   Row,
   SearchInput,
-  Skeleton,
   Stack,
   buttonClass,
 } from '../components/ui';
 import { AppLink } from '../components/AppLink';
 import { AwarenessSubNav } from '../components/AwarenessSubNav';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import { apiClient } from '../api/client';
 import type { ScamArticleSummary, ScamCategory } from '../types';
 
@@ -65,7 +64,6 @@ export function LibraryPage() {
         <AwarenessSubNav />
         <PageHeader>
           <Stack gap={2}>
-            <span className="ui-overline">Cyber Awareness Reference</span>
             <h1 className="ui-title">Scam Library</h1>
             <p className="ui-text ui-muted">
               Explore {totalCount || 22} documented real-life-inspired scam patterns across 9
@@ -111,11 +109,7 @@ export function LibraryPage() {
         ) : null}
 
         {loading ? (
-          <Stack gap={3}>
-            <Skeleton style={{ height: '5rem', width: '100%' }} />
-            <Skeleton style={{ height: '5rem', width: '100%' }} />
-            <Skeleton style={{ height: '5rem', width: '100%' }} />
-          </Stack>
+          <PendulumWaveLoader label="Loading Scam Library" />
         ) : articles.length === 0 ? (
           <Empty
             title="No scam guides matched your filter"
@@ -138,11 +132,9 @@ export function LibraryPage() {
               <ListItem key={article.id}>
                 <Row between gap={4} style={{ width: '100%' }}>
                   <Stack gap={1}>
-                    <Row gap={2}>
-                      <Badge tone="outline">{article.category_name}</Badge>
-                      <Badge tone="neutral">{article.attack_channel}</Badge>
-                      <span className="ui-small ui-muted">{article.target_region}</span>
-                    </Row>
+                    <span className="ui-small ui-muted">
+                      {article.category_name} — {article.attack_channel} ({article.target_region})
+                    </span>
                     <AppLink to={`/library/${article.id}`} className="ui-link ui-subheading">
                       {article.title}
                     </AppLink>

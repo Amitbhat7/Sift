@@ -7,17 +7,16 @@ import {
   Button,
   ChipButton,
   Empty,
-  Inset,
   PageHeader,
   PageTransition,
   Row,
   SearchInput,
   Segmented,
-  Skeleton,
   Stack,
 } from '../components/ui';
 import { apiClient } from '../api/client';
 import { AwarenessSubNav } from '../components/AwarenessSubNav';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import type { CyberTip } from '../types';
 
 export function TipsPage() {
@@ -64,7 +63,6 @@ export function TipsPage() {
         <AwarenessSubNav />
         <PageHeader>
           <Stack gap={2}>
-            <span className="ui-overline">Practical Digital Hygiene</span>
             <h1 className="ui-title">Daily Cyber Tips</h1>
             <p className="ui-text ui-muted">
               {tips.length || 24} concise, everyday cybersecurity habits organized cleanly by topic
@@ -134,11 +132,7 @@ export function TipsPage() {
         ) : null}
 
         {loading ? (
-          <Stack gap={3}>
-            <Skeleton style={{ height: '4rem', width: '100%' }} />
-            <Skeleton style={{ height: '4rem', width: '100%' }} />
-            <Skeleton style={{ height: '4rem', width: '100%' }} />
-          </Stack>
+          <PendulumWaveLoader label="Loading cyber tips" />
         ) : visible.length === 0 ? (
           <Empty
             title="No cyber tips matched your filters"
@@ -161,24 +155,22 @@ export function TipsPage() {
                 key={tip.id}
                 value={tip.id}
                 title={
-                  <Row between gap={3} style={{ width: '100%' }}>
+                  <Row between gap={3} className="ca-accordion-head">
                     <span>{tip.title}</span>
-                    <Row gap={2} nowrap>
-                      <Badge tone="outline">{tip.category}</Badge>
-                      <Badge tone={tip.priority_level === 'Critical' ? 'danger' : 'neutral'}>
-                        {tip.priority_level}
-                      </Badge>
+                    <Row gap={2} className="ca-accordion-badges">
+                      <span className="ui-small ui-muted">{tip.category}</span>
+                      {tip.priority_level === 'Critical' ? (
+                        <Badge tone="danger">Critical</Badge>
+                      ) : null}
                     </Row>
                   </Row>
                 }
               >
                 <Stack gap={3}>
                   <p className="ui-small ui-muted">{tip.content}</p>
-                  <Inset>
-                    <p className="ui-small">
-                      <span className="ui-strong">Action Habit:</span> {tip.action_step}
-                    </p>
-                  </Inset>
+                  <p className="ui-small ca-action-note">
+                    <span className="ui-strong">Action Habit:</span> {tip.action_step}
+                  </p>
                 </Stack>
               </AccordionItem>
             ))}

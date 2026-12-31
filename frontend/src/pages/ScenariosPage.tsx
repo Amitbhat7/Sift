@@ -3,7 +3,6 @@ import {
   Accordion,
   AccordionItem,
   Alert,
-  Badge,
   Button,
   ChipButton,
   Empty,
@@ -12,11 +11,11 @@ import {
   PageTransition,
   Row,
   SearchInput,
-  Skeleton,
   Stack,
 } from '../components/ui';
 import { AppLink } from '../components/AppLink';
 import { AwarenessSubNav } from '../components/AwarenessSubNav';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import { apiClient } from '../api/client';
 import type { ScamScenario } from '../types';
 
@@ -58,7 +57,6 @@ export function ScenariosPage() {
         <AwarenessSubNav />
         <PageHeader>
           <Stack gap={2}>
-            <span className="ui-overline">Fictional Case Walkthroughs</span>
             <h1 className="ui-title">Real-World Scam Scenarios</h1>
             <p className="ui-text ui-muted">
               Study {scenarios.length || 10} realistic fictional situations to see how social
@@ -104,10 +102,7 @@ export function ScenariosPage() {
         ) : null}
 
         {loading ? (
-          <Stack gap={4}>
-            <Skeleton style={{ height: '6rem', width: '100%' }} />
-            <Skeleton style={{ height: '6rem', width: '100%' }} />
-          </Stack>
+          <PendulumWaveLoader label="Loading scenarios" />
         ) : visible.length === 0 ? (
           <Empty
             title="No scenarios matched your filter"
@@ -129,12 +124,9 @@ export function ScenariosPage() {
                 key={sc.id}
                 value={sc.id}
                 title={
-                  <Row between gap={2} style={{ width: '100%' }}>
+                  <Row between gap={2} className="ca-accordion-head">
                     <span>{sc.title}</span>
-                    <Row gap={2} nowrap>
-                      <Badge tone="outline">{sc.category}</Badge>
-                      <Badge tone="neutral">{sc.lure_channel}</Badge>
-                    </Row>
+                    <span className="ui-small ui-muted">{sc.category}</span>
                   </Row>
                 }
               >
@@ -147,7 +139,7 @@ export function ScenariosPage() {
                   </Row>
 
                   <Stack gap={1}>
-                    <span className="ui-overline">What Happened (Fictional Educational Scenario)</span>
+                    <h4 className="ui-subheading">What Happened (Fictional Educational Scenario)</h4>
                     <p className="ui-small">{sc.what_happened}</p>
                   </Stack>
 
@@ -159,7 +151,7 @@ export function ScenariosPage() {
 
                   <Grid min="15rem" top>
                     <Stack gap={2}>
-                      <span className="ui-overline">Warning Signs Present</span>
+                      <h4 className="ui-subheading">Warning Signs Present</h4>
                       <ul className="ca-bullet-list ui-small ui-muted">
                         {sc.warning_signs.map((item, i) => (
                           <li key={i}>{item}</li>
@@ -168,7 +160,7 @@ export function ScenariosPage() {
                     </Stack>
 
                     <Stack gap={2}>
-                      <span className="ui-overline">What to Check</span>
+                      <h4 className="ui-subheading">What to Check</h4>
                       <ul className="ca-bullet-list ui-small ui-muted">
                         {sc.what_to_check.map((item, i) => (
                           <li key={i}>{item}</li>
@@ -177,7 +169,7 @@ export function ScenariosPage() {
                     </Stack>
 
                     <Stack gap={2}>
-                      <span className="ui-overline">Safe Response</span>
+                      <h4 className="ui-subheading">Safe Response</h4>
                       <ul className="ca-bullet-list ui-small ui-muted">
                         {sc.safe_response.map((item, i) => (
                           <li key={i}>{item}</li>
@@ -189,7 +181,7 @@ export function ScenariosPage() {
                   {sc.related_scam_slug ? (
                     <div>
                       <AppLink to={`/library/${sc.related_scam_slug}`} className="ui-link ui-small">
-                        Read detailed pattern breakdown in Scam Library &rarr;
+                        Read detailed pattern breakdown in Scam Library
                       </AppLink>
                     </div>
                   ) : null}

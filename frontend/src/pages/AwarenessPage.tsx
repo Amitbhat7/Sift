@@ -1,106 +1,110 @@
-import { ArrowRight, BookOpen, Compass, HelpCircle, ShieldCheck } from 'lucide-react';
-import { Badge, PageTransition, Row, Stack, buttonClass } from '../components/ui';
+import { Grid, PageTransition, Row, Stack, buttonClass } from '../components/ui';
 import { AppLink } from '../components/AppLink';
 import { AwarenessSubNav } from '../components/AwarenessSubNav';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
-
-const AWARENESS_PARTS = [
-  {
-    num: '01',
-    title: 'Scam Library',
-    meta: '22 Cases · 9 Categories',
-    href: '/library',
-    cta: 'Browse Scam Library',
-    icon: BookOpen,
-    summary:
-      'Real-life-inspired Indian and global scam dossiers covering KYC freezes, UPI collect traps, digital arrest calls, APK malware, and fake job deposits.',
-  },
-  {
-    num: '02',
-    title: 'Awareness Quiz',
-    meta: '5 Tracks · 22 Questions',
-    href: '/quiz',
-    cta: 'Start Awareness Quiz',
-    icon: HelpCircle,
-    summary:
-      'Practice and assessment modes across four distinct question formats: real scenarios, legitimate-vs-scam drills, domain forensics, and golden-hour response.',
-  },
-  {
-    num: '03',
-    title: 'Daily Cyber Tips',
-    meta: '24 Habits · 7 Topics',
-    href: '/tips',
-    cta: 'Explore Daily Tips',
-    icon: ShieldCheck,
-    summary:
-      'Decluttered everyday habits covering OTP boundaries, UPI PIN safety, reading root domains from the right, Aadhaar biometric locks, and family codewords.',
-  },
-  {
-    num: '04',
-    title: 'Real-World Scenarios',
-    meta: '10 Walkthroughs',
-    href: '/scenarios',
-    cta: 'Read Scenarios',
-    icon: Compass,
-    summary:
-      'Step-by-step fictional walkthroughs isolating the exact turning point where a victim is pressured—and the simple verification habit that stops the loss.',
-  },
-] as const;
 
 export function AwarenessPage() {
   return (
     <PageTransition>
       <Stack gap={6}>
         <AwarenessSubNav />
-        <section className="ca-fade-up" aria-labelledby="awareness-hub-heading">
+
+        <section aria-labelledby="awareness-hub-heading">
           <Stack gap={3}>
-            <Row gap={2}>
-              <Badge tone="primary" dot pill>
-                Cyber Awareness Hub
-              </Badge>
-              <Badge tone="outline" pill>
-                4 Learning Modules
-              </Badge>
-            </Row>
             <h1 id="awareness-hub-heading" className="ui-display">
-              Learn to spot manipulation before clicking.
+              Cyber Awareness Resources
             </h1>
             <p className="ui-lead ui-muted">
-              Awareness turns every suspicious message into a pattern you already recognise. Choose
-              one of the four modules below to explore real cases, test your instincts, or build
-              everyday digital habits.
+              Learn how common Indian and international scams operate, practise recognizing warning
+              signs across message formats, and build practical verification habits.
             </p>
           </Stack>
         </section>
 
-        <section className="ca-awareness-grid ca-fade-up ca-delay-1" aria-label="Awareness modules">
-          {AWARENESS_PARTS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <AppLink key={item.href} to={item.href} className="ca-awareness-tile">
-                <Row between gap={3}>
-                  <Row gap={2}>
-                    <span className="ca-menu-num">{item.num}</span>
-                    <Icon className="ui-icon ui-muted" aria-hidden="true" />
-                  </Row>
-                  <Badge tone="outline">{item.meta}</Badge>
-                </Row>
-
+        <Grid min="19rem" gap={8} top className="ca-awareness-layout">
+          <section className="ca-awareness-group" aria-label="Case references and walkthroughs">
+            <h2 className="ui-heading">Case Reference &amp; Walkthroughs</h2>
+            <div className="ca-awareness-list">
+              <div className="ca-awareness-entry">
                 <Stack gap={2}>
-                  <h2 className="ui-heading">{item.title}</h2>
-                  <p className="ui-small ui-muted">{item.summary}</p>
+                  <Row between gap={2}>
+                    <h3 className="ui-subheading">Scam Library</h3>
+                    <span className="ui-small ui-mono ui-muted">22 cases in 9 categories</span>
+                  </Row>
+                  <p className="ui-small ui-muted">
+                    Documented Indian and global fraud patterns covering KYC suspension threats, UPI
+                    collect traps, digital arrest calls, APK lures, and fake job deposits—each ready
+                    to test inside the Inspector.
+                  </p>
                 </Stack>
-
-                <div className="ca-awareness-tile-foot">
-                  <span className={buttonClass({ size: 'sm', variant: 'outline' })}>
-                    <span>{item.cta}</span>
-                    <ArrowRight className="ui-icon" aria-hidden="true" />
-                  </span>
+                <div>
+                  <AppLink to="/library" className={buttonClass({ size: 'sm', variant: 'outline' })}>
+                    Browse Scam Library
+                  </AppLink>
                 </div>
-              </AppLink>
-            );
-          })}
-        </section>
+              </div>
+
+              <div className="ca-awareness-entry">
+                <Stack gap={2}>
+                  <Row between gap={2}>
+                    <h3 className="ui-subheading">Real-World Scenarios</h3>
+                    <span className="ui-small ui-mono ui-muted">10 case walkthroughs</span>
+                  </Row>
+                  <p className="ui-small ui-muted">
+                    Step-by-step fictional walkthroughs isolating the turning point where urgency
+                    escalates and the verification check that prevents loss.
+                  </p>
+                </Stack>
+                <div>
+                  <AppLink to="/scenarios" className={buttonClass({ size: 'sm', variant: 'outline' })}>
+                    Read Scenarios
+                  </AppLink>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="ca-awareness-group" aria-label="Training and daily habits">
+            <h2 className="ui-heading">Training &amp; Everyday Habits</h2>
+            <div className="ca-awareness-list">
+              <div className="ca-awareness-entry">
+                <Stack gap={2}>
+                  <Row between gap={2}>
+                    <h3 className="ui-subheading">Awareness Quiz</h3>
+                    <span className="ui-small ui-mono ui-muted">22 questions in 5 tracks</span>
+                  </Row>
+                  <p className="ui-small ui-muted">
+                    Practice and assessment modes across four question formats: scenario checks,
+                    legitimate-vs-scam comparisons, domain forensics, and incident containment.
+                  </p>
+                </Stack>
+                <div>
+                  <AppLink to="/quiz" className={buttonClass({ size: 'sm', variant: 'outline' })}>
+                    Start Awareness Quiz
+                  </AppLink>
+                </div>
+              </div>
+
+              <div className="ca-awareness-entry">
+                <Stack gap={2}>
+                  <Row between gap={2}>
+                    <h3 className="ui-subheading">Daily Cyber Tips</h3>
+                    <span className="ui-small ui-mono ui-muted">24 practical habits</span>
+                  </Row>
+                  <p className="ui-small ui-muted">
+                    Actionable digital hygiene rules covering OTP boundaries, UPI PIN limits, reading
+                    registered domains from right to left, Aadhaar biometric locking, and family checks.
+                  </p>
+                </Stack>
+                <div>
+                  <AppLink to="/tips" className={buttonClass({ size: 'sm', variant: 'outline' })}>
+                    Explore Cyber Tips
+                  </AppLink>
+                </div>
+              </div>
+            </div>
+          </section>
+        </Grid>
 
         <DisclaimerBanner />
       </Stack>

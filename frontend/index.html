@@ -1,10 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" suppressHydrationWarning>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sift — Explainable scam and URL inspector helping users identify suspicious links, deceptive psychological tactics, and fake destinations before acting."
+    />
+    <meta property="og:site_name" content="Sift" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sift — See through the scam." />
+    <meta
+      property="og:description"
+      content="Inspect suspicious messages and links. Compare claimed identity against actual destinations."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sift — See through the scam." />
+    <meta
+      name="twitter:description"
+      content="Inspect suspicious messages and links. Understand warning signs and know what to do next."
+    />
     <link rel="icon" type="image/svg+xml" href="/sift-icon.svg" />
-    <title>Sift — Explainable Scam Inspector &amp; Cyber Awareness Platform</title>
+    <link rel="apple-touch-icon" href="/sift-icon.svg" />
+    <title>Sift — See through the scam.</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('supply-ui-color-scheme');
+          var scheme = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolvedDark = scheme === 'dark' || (scheme === 'system' && prefersDark);
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+          document.documentElement.style.backgroundColor = resolvedDark ? '#0B0B0C' : '#FFF0DC';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

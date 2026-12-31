@@ -7,7 +7,6 @@ export function TermsPage() {
         <Stack gap={6}>
           <PageHeader>
             <Stack gap={2}>
-              <span className="ui-overline">Usage Terms &amp; Disclaimers</span>
               <h1 className="ui-title">Terms of Service</h1>
               <span className="ui-small ui-mono ui-muted">Effective Date: November 28, 2026</span>
             </Stack>

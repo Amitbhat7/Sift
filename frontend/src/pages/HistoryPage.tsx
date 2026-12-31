@@ -14,16 +14,17 @@ import {
   PageTransition,
   Row,
   Select,
-  Skeleton,
   Stack,
   Table,
   buttonClass,
   toast,
 } from '../components/ui';
 import { AppLink } from '../components/AppLink';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import { RiskBadge } from '../components/RiskBadge';
 import { ThreePartReport } from '../components/ThreePartReport';
 import { apiClient } from '../api/client';
+import { withMinBeat } from '../utils/withMinBeat';
 import type { HistoryDetailResponse, HistorySummaryItem } from '../types';
 
 const RISK_OPTIONS = [
@@ -47,7 +48,10 @@ export function HistoryPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiClient.getHistory(filter === 'all' ? undefined : filter);
+      const data = await withMinBeat(
+        apiClient.getHistory(filter === 'all' ? undefined : filter),
+        220
+      );
       setItems(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load analysis history');
@@ -64,7 +68,7 @@ export function HistoryPage() {
     setDetailLoading(true);
     setError(null);
     try {
-      const detail = await apiClient.getHistoryDetail(id);
+      const detail = await withMinBeat(apiClient.getHistoryDetail(id), 240);
       setSelectedReport(detail);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load saved report');
@@ -111,7 +115,6 @@ export function HistoryPage() {
       <Stack gap={8}>
         <PageHeader>
           <Stack gap={2}>
-            <span className="ui-overline">Opt-In Records</span>
             <h1 className="ui-title">Analysis History</h1>
             <p className="ui-text ui-muted">
               Only inspections where you explicitly opted in are saved here, with long digit
@@ -160,10 +163,7 @@ export function HistoryPage() {
         ) : null}
 
         {loading ? (
-          <Stack gap={3}>
-            <Skeleton style={{ height: '3.5rem', width: '100%' }} />
-            <Skeleton style={{ height: '3.5rem', width: '100%' }} />
-          </Stack>
+          <PendulumWaveLoader label="Loading saved history" />
         ) : items.length === 0 ? (
           <Empty
             icon={<Icon icon={HistoryIcon} size="lg" />}
@@ -238,7 +238,7 @@ export function HistoryPage() {
         )}
 
         {detailLoading ? (
-          <Skeleton style={{ height: '12rem', width: '100%' }} />
+          <PendulumWaveLoader label="Opening saved report" />
         ) : null}
 
         {selectedReport && !detailLoading ? (
@@ -246,7 +246,7 @@ export function HistoryPage() {
             <Stack gap={6}>
               <Row between gap={3}>
                 <h2 className="ui-heading">
-                  Saved Report &middot; {new Date(selectedReport.created_at).toLocaleString()}
+                  Saved Report — {new Date(selectedReport.created_at).toLocaleString()}
                 </h2>
                 <Button
                   size="sm"

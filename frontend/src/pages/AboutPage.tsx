@@ -17,10 +17,9 @@ export function AboutPage() {
         <Stack gap={8}>
           <PageHeader>
             <Stack gap={2}>
-              <span className="ui-overline">Platform Architecture &amp; Mission</span>
               <h1 className="ui-title">About Sift</h1>
               <p className="ui-text ui-muted">
-                Understand the threat. Recognise the signs. Stay protected.
+                Inspect suspicious messages, links, and payment requests with verifiable structural signals before taking action.
               </p>
             </Stack>
           </PageHeader>
@@ -103,7 +102,7 @@ export function AboutPage() {
           <Row between gap={4}>
             <Row gap={4}>
               <AppLink to="/inspector" className="ui-link ui-small">
-                Open Scam Inspector &rarr;
+                Open Scam Inspector
               </AppLink>
               <AppLink to="/privacy" className="ui-link ui-small">
                 Privacy Policy

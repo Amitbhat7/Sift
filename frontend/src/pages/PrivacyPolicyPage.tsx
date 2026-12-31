@@ -7,7 +7,6 @@ export function PrivacyPolicyPage() {
         <Stack gap={6}>
           <PageHeader>
             <Stack gap={2}>
-              <span className="ui-overline">Data Handling &amp; User Control</span>
               <h1 className="ui-title">Privacy Policy</h1>
               <span className="ui-small ui-mono ui-muted">Effective Date: November 28, 2026</span>
             </Stack>

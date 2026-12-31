@@ -23,13 +23,14 @@ import {
   Row,
   Segmented,
   Select,
-  Skeleton,
   Stack,
   Stat,
 } from '../components/ui';
 import { AppLink } from '../components/AppLink';
 import { AwarenessSubNav } from '../components/AwarenessSubNav';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import { apiClient } from '../api/client';
+import { withMinBeat } from '../utils/withMinBeat';
 import type { QuizQuestion, QuizQuestionFeedback, QuizSubmitResponse, QuizTrack } from '../types';
 
 type QuizMode = 'practice' | 'assessment';
@@ -85,7 +86,7 @@ export function QuizPage() {
     setCurrentIdx(0);
     setResult(null);
     try {
-      const qs = await apiClient.getQuizQuestions(selectedTrack, selectedType);
+      const qs = await withMinBeat(apiClient.getQuizQuestions(selectedTrack, selectedType), 260);
       setQuestions(qs);
       setStarted(true);
     } catch (err) {
@@ -116,7 +117,10 @@ export function QuizPage() {
     setCheckingOne(true);
     setError(null);
     try {
-      const fb = await apiClient.checkQuizQuestion(currentQuestion.id, answers[currentQuestion.id]);
+      const fb = await withMinBeat(
+        apiClient.checkQuizQuestion(currentQuestion.id, answers[currentQuestion.id]),
+        240
+      );
       setInstantFeedback((prev) => ({ ...prev, [currentQuestion.id]: fb }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to check answer');
@@ -137,7 +141,7 @@ export function QuizPage() {
         question_id: q.id,
         selected_option_index: answers[q.id],
       }));
-      const res = await apiClient.submitQuiz(payload, false);
+      const res = await withMinBeat(apiClient.submitQuiz(payload, false), 300);
       setResult(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to score quiz');
@@ -159,10 +163,7 @@ export function QuizPage() {
   if (tracksLoading) {
     return (
       <Container narrow>
-        <Stack gap={4}>
-          <Skeleton style={{ height: '2rem', width: '16rem' }} />
-          <Skeleton style={{ height: '16rem', width: '100%' }} />
-        </Stack>
+        <PendulumWaveLoader label="Loading quiz tracks" />
       </Container>
     );
   }
@@ -174,7 +175,6 @@ export function QuizPage() {
           <AwarenessSubNav />
           <PageHeader>
             <Stack gap={2}>
-              <span className="ui-overline">Interactive Cyber Training</span>
               <h1 className="ui-title">Cyber Awareness Quiz</h1>
               <p className="ui-text ui-muted">
                 Choose a study track, pick Practice Mode (instant explanations) or Assessment Mode
@@ -207,7 +207,7 @@ export function QuizPage() {
               <CardBody>
                 <Stack gap={6}>
                   <Stack gap={2}>
-                    <span className="ui-overline">1. Feedback Mode</span>
+                    <span className="ui-subheading">Feedback Mode</span>
                     <Segmented
                       aria-label="Quiz feedback mode"
                       value={quizMode}
@@ -220,7 +220,7 @@ export function QuizPage() {
                   </Stack>
 
                   <Stack gap={2}>
-                    <span className="ui-overline">2. Question Type Filter</span>
+                    <span className="ui-subheading">Question Type Filter</span>
                     <Select
                       aria-label="Filter by question type"
                       items={TYPE_FILTER_ITEMS}
@@ -230,7 +230,7 @@ export function QuizPage() {
                   </Stack>
 
                   <Stack gap={2}>
-                    <span className="ui-overline">3. Select Study Track</span>
+                    <span className="ui-subheading">Select Study Track</span>
                     <RadioGroup
                       aria-label="Select quiz study track"
                       value={selectedTrack}
@@ -254,11 +254,15 @@ export function QuizPage() {
 
               <CardFooter>
                 <Row between gap={3} style={{ width: '100%' }}>
-                  <span className="ui-small ui-muted">
-                    {quizMode === 'practice'
-                      ? 'Check answers immediately after each question'
-                      : 'Complete all questions before viewing your score'}
-                  </span>
+                  {loadingQuestions ? (
+                    <PendulumWaveLoader compact label="Preparing quiz track" />
+                  ) : (
+                    <span className="ui-small ui-muted">
+                      {quizMode === 'practice'
+                        ? 'Check answers immediately after each question'
+                        : 'Complete all questions before viewing your score'}
+                    </span>
+                  )}
                   <Button variant="primary" loading={loadingQuestions} onClick={startTrack}>
                     Start Quiz Session
                   </Button>
@@ -266,7 +270,7 @@ export function QuizPage() {
               </CardFooter>
             </Card>
           ) : result ? (
-            <Stack gap={8} className="ui-appear">
+            <Stack gap={8}>
               <Row between gap={4}>
                 <Row gap={4}>
                   <Ring
@@ -275,7 +279,6 @@ export function QuizPage() {
                     label="Quiz score"
                   />
                   <Stack gap={1}>
-                    <span className="ui-overline">Session Complete</span>
                     <h2 className="ui-heading">
                       {result.score} of {result.total_questions} Correct
                     </h2>
@@ -299,7 +302,7 @@ export function QuizPage() {
                     </span>
                     <div>
                       <AppLink to="/library" className="ui-link">
-                        Open Scam Library &rarr;
+                        Open Scam Library
                       </AppLink>
                     </div>
                   </Stack>
@@ -359,7 +362,7 @@ export function QuizPage() {
                           {fb.related_scam_slug ? (
                             <div>
                               <AppLink to={`/library/${fb.related_scam_slug}`} className="ui-link ui-small">
-                                Read full guide in Scam Library &rarr;
+                                Read full guide in Scam Library
                               </AppLink>
                             </div>
                           ) : null}
@@ -408,7 +411,7 @@ export function QuizPage() {
                 })}
               </Row>
 
-              <Card key={currentQuestion.id} className="ui-appear">
+              <Card key={currentQuestion.id}>
                 <CardHeader>
                   <Row between gap={2}>
                     <Row gap={2}>
@@ -481,12 +484,18 @@ export function QuizPage() {
                                 to={`/library/${instantFeedback[currentQuestion.id].related_scam_slug}`}
                                 className="ui-link ui-small"
                               >
-                                Read full guide in Scam Library &rarr;
+                                Read full guide in Scam Library
                               </AppLink>
                             </div>
                           ) : null}
                         </Stack>
                       </Alert>
+                    ) : null}
+                    {checkingOne || submitting ? (
+                      <PendulumWaveLoader
+                        compact
+                        label={submitting ? 'Scoring session' : 'Checking answer'}
+                      />
                     ) : null}
                   </Stack>
                 </CardBody>
@@ -498,7 +507,7 @@ export function QuizPage() {
                       disabled={currentIdx === 0}
                       onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
                     >
-                      &larr; Previous
+                      Previous
                     </Button>
                     <Row gap={2}>
                       {quizMode === 'practice' && !instantFeedback[currentQuestion.id] ? (
@@ -520,7 +529,7 @@ export function QuizPage() {
                           }
                           onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
                         >
-                          Next Question &rarr;
+                          Next Question
                         </Button>
                       ) : null}
                       <Button

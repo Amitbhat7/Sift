@@ -9,12 +9,13 @@ import {
   Grid,
   PageTransition,
   Row,
-  Skeleton,
   Stack,
   buttonClass,
 } from '../components/ui';
 import { AppLink } from '../components/AppLink';
+import { PendulumWaveLoader } from '../components/PendulumWaveLoader';
 import { apiClient } from '../api/client';
+import { withMinBeat } from '../utils/withMinBeat';
 import type { ScamArticleDetail } from '../types';
 
 export function ScamDetailPage() {
@@ -27,9 +28,11 @@ export function ScamDetailPage() {
     if (!slug) return;
     setLoading(true);
     setError(null);
-    apiClient
-      .getScamArticleDetail(slug)
-      .then(setArticle)
+    withMinBeat(apiClient.getScamArticleDetail(slug), 220)
+      .then((data) => {
+        setArticle(data);
+        document.title = `${data.title} — Sift`;
+      })
       .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load article'))
       .finally(() => setLoading(false));
   }, [slug]);
@@ -37,10 +40,7 @@ export function ScamDetailPage() {
   if (loading) {
     return (
       <Container narrow>
-        <Stack gap={4}>
-          <Skeleton style={{ height: '2rem', width: '16rem' }} />
-          <Skeleton style={{ height: '10rem', width: '100%' }} />
-        </Stack>
+        <PendulumWaveLoader label="Loading guide" />
       </Container>
     );
   }
@@ -92,7 +92,7 @@ export function ScamDetailPage() {
                   to={`/inspector?sample=${encodeURIComponent(article.example_message)}&autorun=1`}
                   className={buttonClass({ variant: 'primary', size: 'sm' })}
                 >
-                  Test Example in Scam Inspector &rarr;
+                  Test Example in Scam Inspector
                 </AppLink>
               </Row>
             </Stack>
@@ -137,7 +137,7 @@ export function ScamDetailPage() {
               </ul>
               <div>
                 <AppLink to="/reporting" className="ui-link ui-small">
-                  Open India Reporting Guide (1930 &amp; cybercrime.gov.in) &rarr;
+                  Open India Reporting Guide (1930 &amp; cybercrime.gov.in)
                 </AppLink>
               </div>
             </Stack>

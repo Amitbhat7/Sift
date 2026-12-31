@@ -18,7 +18,6 @@ export function ReportingGuidePage() {
         <Stack gap={8}>
           <PageHeader>
             <Stack gap={2}>
-              <span className="ui-overline">Official Response Channels (India)</span>
               <h1 className="ui-title">Cybercrime &amp; Fraud Reporting Guide</h1>
               <p className="ui-text ui-muted">
                 Speed matters in digital financial fraud. This guide separates urgent emergency
@@ -50,7 +49,7 @@ export function ReportingGuidePage() {
               <Timeline aria-label="Emergency fraud response sequence">
                 <TimelineItem
                   title="Call National Cybercrime Helpline 1930 immediately"
-                  time="Step 01 · Immediate"
+                  time="Step 01 — Immediate"
                   current
                 >
                   Dial 1930 (Citizen Financial Cyber Fraud Reporting and Management System) as soon
@@ -59,7 +58,7 @@ export function ReportingGuidePage() {
                 </TimelineItem>
                 <TimelineItem
                   title="File a formal complaint at cybercrime.gov.in"
-                  time="Step 02 · Same Hour"
+                  time="Step 02 — Same Hour"
                 >
                   Submit transaction details and screenshots on{' '}
                   <a
@@ -74,14 +73,14 @@ export function ReportingGuidePage() {
                 </TimelineItem>
                 <TimelineItem
                   title="Notify your bank and UPI app support"
-                  time="Step 03 · Urgent"
+                  time="Step 03 — Urgent"
                 >
                   Use the official helpline on the back of your card or inside your official banking
                   app to block compromised cards, freeze NetBanking, and dispute the UTR reference.
                 </TimelineItem>
                 <TimelineItem
                   title="Revoke remote access and rotate passwords from a clean device"
-                  time="Step 04 · Containment"
+                  time="Step 04 — Containment"
                 >
                   Uninstall any screen-sharing app (AnyDesk, TeamViewer, QuickSupport) or unknown
                   APK, disconnect the affected phone if needed, and change passwords from another
