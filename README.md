@@ -1,145 +1,90 @@
-# Sift — Explainable Scam Inspector & Cyber Awareness Platform
+# Sift — See Through the Scam
 
-**Tagline:** *Understand the threat. Recognise the signs. Stay protected.*
+> **Clarity through scrutiny. Separating deception from truth.**
 
-Sift is a full-stack cybersecurity inspection and education web application built to help everyday internet users—with a primary focus on Indian digital threats (UPI, KYC, banking impersonation, courier scams, task/job fraud, and digital arrest calls) alongside international phishing patterns—understand **why** a message or link is suspicious instead of displaying a black-box verdict.
-
----
-
-## Key Features
-
-### 1. Explainable Scam Inspector (`/inspector`)
-Supports **SMS**, **WhatsApp messages**, **Email content** (with optional subject and claimed sender), **Suspicious URLs**, and **General text**. Every inspection returns:
-
-- **Risk Assessment**: `HIGH RISK`, `MEDIUM RISK`, `LOW RISK`, or `INSUFFICIENT EVIDENCE`, paired with an independent **Evidence Strength** rating (`STRONG`, `MODERATE`, `LIMITED`) rather than arbitrary percentage probabilities.
-- **Part 1 — Claimed Entity vs Actual Destination**: Compares claimed brands/organizations against extracted domains, email senders, and UPI handles while explicitly separating *Observed Evidence*, *Suspected Impersonation*, and *Could Not Be Verified* (never falsely claiming sender verification from raw message text).
-- **Part 2 — Psychological Triggers**: Quotes exact phrases using manipulation techniques such as Artificial Urgency, Account Suspension Threats, Fear-Based Messaging, Fake Rewards, Unusual Payment Pressure, OTP/Credential Requests, Authority Impersonation, Suspicious Financial Promises, and Bypass Normal Procedures.
-- **Part 3 — Actionable Safety Advice**: Contextual recommendations tied directly to detected findings, plus India-specific reporting instructions when relevant.
-
-### 2. URL Inspection Engine
-Inspects URLs passively without opening them in the user's browser or executing page scripts:
-- Parses registered domain, subdomain, and TLD via `tldextract` (offline PSL).
-- Detects brand typosquatting, subdomain spoofing, URL shorteners, raw IP hosts, `@` authority tricks, Punycode/non-ASCII homograph indicators, HTTP-only transport, high-abuse TLDs, and sensitive parameters (`otp`, `pin`, `kyc`, `pa`, etc.).
-- Performs SSRF-protected redirect chain inspection (blocking loopback, private, link-local/metadata, multicast, CGNAT, and internal hostnames).
-- Supports modular external threat intelligence (`GoogleSafeBrowsingProvider`, `VirusTotalProvider`) and transparently reports when external checks are unconfigured or unavailable.
-
-### 3. Cyber Awareness Platform
-- **Scam Library (`/library`, `/library/:slug`)**: Searchable and filterable across 9 categories and 22 real-life-inspired cases (Banking, UPI, Phishing, Job, Shopping, Delivery, Social Media, Identity Impersonation, Investment) with attack-channel tags, fictional educational examples, and one-click loading into the Scam Inspector.
-- **Interactive Awareness Quiz (`/quiz`)**: 22 questions across 5 specialized study tracks and 4 question types (*Scenario Assessment*, *Legitimate vs Scam*, *Domain & URL Forensics*, and *Incident Response Drill*) supporting both *Practice Mode* (instant feedback) and *Assessment Mode* (graded summary).
-- **Daily Cyber Tips (`/tips`)**: 24 practical digital hygiene habits organized into expandable accordions with search, topic chips, and priority filters.
-- **Real-World Scam Scenarios (`/scenarios`)**: 10 detailed fictional walkthroughs examining what happened, the key turning point, warning signs present, what to check, and safe responses.
-- **India Cybercrime Reporting Guide (`/reporting`)**: Clearly separates *Immediate Emergency Actions* (Helpline **1930**, `https://cybercrime.gov.in/`, bank/UPI freeze) from *Evidence Preservation* and *Preventive Reporting* (Sanchar Saathi Chakshu).
-- **Opt-In Analysis History (`/history`)**: Disabled by default (`save_to_history: false`). When opted in, stores a numeric-redacted preview and allows inspecting or deleting individual/all saved reports.
-- **About, Privacy Policy, and Terms of Service** (`/about`, `/privacy`, `/terms`).
+Sift helps everyday internet users check suspicious text messages, WhatsApp forwards, emails, payment links, and QR codes before taking action. Instead of giving a mysterious score with no explanation, Sift breaks down **why** something looks risky, **who** it actually leads to, and **what you should do next**—in plain, clear language.
 
 ---
 
-## Architecture & Important Decisions
+## Preview
 
-### 11-Stage Modular Analysis Pipeline (`backend/app/services/`)
-1. `validator.py` — Input validation, control-character sanitization, zero-width obfuscation detection, prompt-injection marker isolation, and history-preview digit redaction.
-2. `preprocessor.py` — Extracts URLs, emails, UPI handles, phone numbers, and claimed entities against `BRAND_REGISTRY`.
-3. `phrase_detector.py` — Rule-based scam pattern detection balanced with protective anti-fraud counter-indicators (so legitimate bank alerts stating *"Do not share OTP"* are not falsely flagged).
-4. `psych_detector.py` — Extracts quoted social-engineering trigger phrases and explanations.
-5. `url_inspector.py` — Domain structure, lookalike matching, SSRF validation, and safe redirect inspection.
-6. `threat_intel.py` — Pluggable `ThreatIntelProvider` implementations (Google Safe Browsing v4, VirusTotal v3) transmitting only the URL—never message body text.
-7. `risk_engine.py` — Aggregates weighted evidence into `HIGH_RISK` / `MEDIUM_RISK` / `LOW_RISK` / `INSUFFICIENT_EVIDENCE` and `STRONG` / `MODERATE` / `LIMITED` evidence strength.
-8. `explainer.py` & `pipeline.py` — Produces deterministic three-part explanations, with an optional grounded LLM summary layer (`LLM_EXPLANATIONS_ENABLED=true`) that only summarizes verified structured findings.
+### Opening Experience (*The Ink Current*)
+When you open Sift for the first time in a browser session, a short animated ink sequence introduces the brand—filtering scattered scam noise into clarity before landing softly on the main workspace.
 
-### Architectural Note on Database
-Sift uses **SQLAlchemy 2.0** (`backend/app/database.py`) configured for **PostgreSQL** in production (`DATABASE_URL=postgresql+psycopg://...`) with an automatic **SQLite** default (`sqlite:///./sift.db`) for zero-friction local development and automated testing when a local PostgreSQL server is not running.
+![Sift Ink Current Opening Screen](docs/screenshots/splash.png)
 
----
+### Light & Dark Themes
+Sift supports both an editorial **Light Mode** (warm ivory & burgundy) and a high-contrast **Dark Mode** (midnight black, crisp white, and electric lime) that you can switch between at any time.
 
-## Technology Stack
-
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router v6, Lucide React
-- **Backend:** Python, FastAPI, Pydantic v2, SQLAlchemy 2.0, HTTPX, `tldextract`, Pytest
-- **Database:** PostgreSQL (production) / SQLite (local development)
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![Sift Landing Page Light Mode](docs/screenshots/landing-light.png) | ![Sift Landing Page Dark Mode](docs/screenshots/landing-dark.png) |
 
 ---
 
-## Project Structure
+## What Sift Does
 
-```text
-CMP/
-├── .env.example
-├── .gitignore
-├── README.md
-├── backend/
-│   ├── pytest.ini
-│   ├── requirements.txt
-│   ├── app/
-│   │   ├── config.py
-│   │   ├── database.py
-│   │   ├── main.py
-│   │   ├── models.py
-│   │   ├── schemas.py
-│   │   ├── seed_data.py
-│   │   ├── routers/
-│   │   │   ├── analyze.py
-│   │   │   ├── education.py
-│   │   │   ├── health.py
-│   │   │   └── history.py
-│   │   └── services/
-│   │       ├── explainer.py
-│   │       ├── phrase_detector.py
-│   │       ├── pipeline.py
-│   │       ├── preprocessor.py
-│   │       ├── psych_detector.py
-│   │       ├── risk_engine.py
-│   │       ├── threat_intel.py
-│   │       ├── url_inspector.py
-│   │       └── validator.py
-│   └── tests/
-│       ├── test_analyzer.py
-│       ├── test_api.py
-│       ├── test_ssrf_security.py
-│       └── test_url_inspector.py
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── tailwind.config.js
-    ├── tsconfig.json
-    ├── vite.config.ts
-    └── src/
-        ├── App.tsx
-        ├── index.css
-        ├── api/client.ts
-        ├── components/
-        ├── data/samples.ts
-        ├── pages/
-        └── types/index.ts
-```
+### 1. Explainable Scam & Link Inspector (`/inspector`)
+Paste an **SMS**, **WhatsApp message**, **Email** (with optional subject and claimed sender), **URL**, or upload a **QR code image** (`jsQR` decodes UPI & web QR payloads locally without opening them).
+
+Every check produces a structured, easy-to-scan report:
+- **Overall Risk Assessment:** Shows `HIGH RISK`, `MEDIUM RISK`, `LOW RISK`, or `INSUFFICIENT EVIDENCE` alongside how strong the evidence is (`STRONG`, `MODERATE`, or `LIMITED`).
+- **Claimed Identity vs. Actual Destination:** Compares who the message *says* it is from (for example, SBI or India Post) against the real domain, email address, or UPI ID inside it.
+- **Psychological Manipulation Tactics:** Highlights exact phrases trying to rush, scare, or pressure you—such as fake deadlines, account-suspension threats, arrest claims, or bogus rewards.
+- **Supporting Technical Evidence & Next Steps:** Breaks down suspicious domain tricks, safe redirect hops, and clear safety actions—plus a one-click **Copy 1930 Brief** button if you need to report fraud.
+
+![Sift Scam Inspector Report](docs/screenshots/inspector-report.png)
 
 ---
 
-## Local Setup & Installation
+### 2. Learn & Spot Patterns (`/awareness`)
+Sift includes four learning sections built around real scams seen in India and globally (UPI collect traps, fake bank KYC updates, parcel customs fees, prepaid task jobs, and digital arrest calls):
 
-### Quick Start (Windows One-Click Launcher)
-Double-click [`Run-SIFT.bat`](./Run-SIFT.bat) in the project root folder. It automatically verifies dependencies, selects dedicated ports (`8040` for FastAPI and `5179` for Vite so it does not collide with other local projects on `8000`/`5173`), starts both services, and opens Sift in your default browser.
+- **Scam Library (`/library`):** Browse and search **22 real-world scam guides** across **9 categories**, and test any example directly inside the Inspector with one click.
+- **Awareness Quiz (`/quiz`):** Test yourself with **22 interactive questions** across **5 tracks** in either *Practice Mode* (instant feedback) or *Assessment Mode* (scored summary).
+- **Daily Cyber Tips (`/tips`):** Explore **24 short, practical habits** sorted by topic and priority.
+- **Real-World Scenarios (`/scenarios`):** Read **10 step-by-step walkthroughs** showing how a scam unfolds, the moment the trap happens, and how to stop it safely.
 
-### 1. Environment Variables
-Copy `.env.example` to `.env` in the repository root (or `backend/.env`) and customize as needed:
+![Sift Scam Library](docs/screenshots/scam-library.png)
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | `sqlite:///./sift.db` | SQLAlchemy connection string (`postgresql+psycopg://user:pass@host:5432/sift` for PostgreSQL) |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed frontend origins |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | *(empty)* | Optional Google Safe Browsing v4 API key |
-| `VIRUSTOTAL_API_KEY` | *(empty)* | Optional VirusTotal v3 API key |
-| `OPENAI_API_KEY` | *(empty)* | Optional OpenAI API key for grounded summary phrasing |
-| `LLM_EXPLANATIONS_ENABLED` | `false` | Enables optional grounded LLM phrasing when `OPENAI_API_KEY` is set |
-| `RATE_LIMIT_REQUESTS_PER_MINUTE` | `40` | Per-IP rate limit for `POST /api/analyze*` |
-| `URL_FETCH_TIMEOUT_SECONDS` | `4.0` | Timeout for safe HTTP redirect checks |
-| `URL_MAX_REDIRECTS` | `3` | Maximum redirect hops inspected |
-| `ENABLE_LIVE_URL_REDIRECT_CHECK` | `true` | Toggle outbound SSRF-guarded redirect inspection |
-| `VITE_API_BASE_URL` | *(empty — uses Vite proxy in dev)* | Backend base URL for production frontend builds (e.g., `https://api.example.com`) |
+---
 
-### 2. Backend Setup
+### 3. Emergency Reporting Guide (`/reporting`) & Privacy-First History (`/history`)
+- **India Cybercrime Reporting (`/reporting`):** Direct access to the national fraud helpline (**1930**), **[cybercrime.gov.in](https://cybercrime.gov.in/)**, bank/UPI freeze steps, evidence checklists, and preventive reporting via Sanchar Saathi *Chakshu*—always accessible even without running a scan.
+- **Opt-In History (`/history`):** Your messages are **not saved by default**. If you choose to turn saving on, phone numbers and sensitive digits are masked before storing, and you can delete individual reports or clear everything anytime.
+
+---
+
+## Tech Stack
+
+| Layer | Built With |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite 6, React Router v7, Motion for React, Lucide Icons, `jsQR` |
+| **Backend** | Python, FastAPI, Pydantic v2, SQLAlchemy 2.0, HTTPX, `tldextract`, Pytest |
+| **Database** | SQLite by default for local setup; PostgreSQL (`postgresql+psycopg://...`) ready for production |
+
+---
+
+## Quick Start (Run Locally)
+
+### Option 1: One-Click Launcher (Windows)
+Double-click [`Run-SIFT.bat`](Run-SIFT.bat) in the main project folder.
+
+It will automatically:
+1. Check/create the Python virtual environment (`backend/.venv`) and install backend packages.
+2. Install frontend packages (`frontend/node_modules`) if missing.
+3. Start the FastAPI backend (port `8040`) and Vite frontend (port `5179`).
+4. Open Sift directly in your browser.
+
+---
+
+### Option 2: Manual Setup (Windows, macOS, or Linux)
+
+#### 1. Start the Backend
 ```bash
 cd backend
 python -m venv .venv
+
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 # macOS / Linux:
@@ -148,49 +93,67 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-Tables and educational seed content (`ScamCategory`, `ScamArticle`, `QuizQuestion`, `CyberTip`, `ScamScenario`) are initialized automatically on startup.
+Tables and all educational content (scam guides, quiz questions, cyber tips, and scenarios) are automatically created the first time the backend starts.
 
-For PostgreSQL in production, install `psycopg[binary]` (`pip install "psycopg[binary]"`) and set `DATABASE_URL=postgresql+psycopg://...`.
-
-### 3. Frontend Setup
+#### 2. Start the Frontend
+Open a second terminal:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`. Vite proxies `/api/*` requests to `http://127.0.0.1:8000` during development.
+Then open `http://localhost:5173` in your browser.
 
 ---
 
-## API Reference
+## Optional Configuration (`.env`)
 
-- `GET /api/health` — Service health and external provider configuration status
-- `POST /api/analyze` — Analyze `sms`, `whatsapp`, `email`, `url`, or `text` submissions
-- `POST /api/analyze/url` — Dedicated URL inspection endpoint
-- `GET /api/history` — List opt-in saved analysis reports (filterable by `risk_category`)
-- `GET /api/history/{report_id}` — Fetch full saved analysis report
-- `DELETE /api/history/{report_id}` — Delete a saved report
-- `DELETE /api/history` — Clear all saved reports
-- `GET /api/scams/categories` — List all 9 scam categories
-- `GET /api/scams?category=&search=` — Search and filter scam articles
-- `GET /api/scams/{slug}` — Retrieve a detailed scam guide
-- `GET /api/quiz/questions` — Retrieve quiz questions (answers omitted)
-- `POST /api/quiz/submit` — Score quiz answers and return category feedback
-- `GET /api/tips?category=` — Retrieve daily cyber tips
-- `GET /api/scenarios` — Retrieve real-world educational scam scenarios
+Sift works completely out of the box with zero API keys. If you want extra threat-intelligence lookups or optional AI summary phrasing, copy `.env.example` to `.env` and fill in any of these optional settings:
+
+| Setting | Default | What It Controls |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | `sqlite:///./sift.db` | Database connection string (switch to PostgreSQL in production) |
+| `CORS_ORIGINS` | `http://localhost:5173,...` | Allowed frontend URLs |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | *(blank)* | Optional URL reputation check via Google Safe Browsing v4 |
+| `VIRUSTOTAL_API_KEY` | *(blank)* | Optional URL reputation check via VirusTotal v3 |
+| `OPENAI_API_KEY` | *(blank)* | Optional key for grounded natural-language report summaries |
+| `LLM_EXPLANATIONS_ENABLED` | `false` | Set to `true` to use `OPENAI_API_KEY` for wording verified findings |
+| `ENABLE_LIVE_URL_REDIRECT_CHECK` | `true` | Safely traces URL redirects with SSRF protection (blocks local/private IPs) |
+| `RATE_LIMIT_REQUESTS_PER_MINUTE` | `40` | Per-IP rate limit on inspection endpoints |
 
 ---
 
-## Testing
+## Project Layout
 
-### Backend Tests
+```text
+CMP/
+├── Run-SIFT.bat              # One-click Windows launcher
+├── .env.example              # Sample environment configuration
+├── docs/screenshots/         # Website screenshots used in this README
+├── backend/
+│   ├── app/
+│   │   ├── main.py           # FastAPI entry point & rate limiter
+│   │   ├── routers/          # API routes (/analyze, /history, /scams, /quiz, /tips, /scenarios)
+│   │   └── services/         # Modular inspection engine (URL forensics, triggers, risk scoring)
+│   └── tests/                # Pytest suite (analyzer, API, SSRF & security checks)
+└── frontend/
+    └── src/
+        ├── App.tsx           # Routes, theme providers & session splash trigger
+        ├── components/       # UI components, Inspector, QR/URL visuals & intro/ animation
+        └── pages/            # Landing, Inspector, Awareness, Library, Quiz, Tips, Reporting, History
+```
+
+---
+
+## Running Tests & Production Build
+
+**Backend tests:**
 ```bash
 cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
-Covers scam detection accuracy, legitimate bank alert handling (avoiding false positives), insufficient-evidence handling, prompt-injection resilience, URL lookalike/subdomain spoofing, SSRF private/loopback/reserved IP blocking, opt-in history CRUD, and awareness API endpoints.
 
-### Frontend Typecheck & Production Build
+**Frontend typecheck & build:**
 ```bash
 cd frontend
 npm run build
@@ -198,9 +161,8 @@ npm run build
 
 ---
 
-## Security & Limitations
+## Safety & Honest Limitations
 
-- **No Automatic Storage:** Submitted messages are not saved unless the user explicitly checks the opt-in history box.
-- **No Browser Execution:** Submitted URLs are never rendered or executed; redirect checks use `HEAD` / capped header checks with strict SSRF IP validation on every hop.
-- **Sender Verification Scope:** Text-only analysis cannot verify cryptographic SPF/DKIM headers or carrier sender IDs; Sift explicitly separates observed indicators from unverified sender claims.
-- **Guidance Only:** A `LOW RISK` assessment never guarantees that a message or link is safe.
+- **Links are never opened in your browser:** Sift inspects URLs and QR payloads passively; live redirect checks only inspect HTTP headers and block private, loopback, or cloud-metadata IP ranges.
+- **No false guarantees:** A `LOW RISK` result means no strong scam patterns were found in the text or link provided—it can never guarantee that a sender is genuine.
+- **Text-only scope:** Without raw email headers (SPF/DKIM/DMARC) or official carrier verification, Sift clearly marks unverified sender claims instead of guessing.
